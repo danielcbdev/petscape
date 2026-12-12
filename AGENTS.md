@@ -155,6 +155,16 @@ native guide and signatures passed. Feature → develop → main integration/pub
 The app/artwork/accepted-baseline code remains unchanged from v1.0.2; native Intel and clean-machine
 approval/relaunch remain unverified. See the [release](https://github.com/danielcbdev/petscape/releases/tag/v1.0.3).
 
+**One-line installer (2026-12-11):** the owner chose a Terminal installer
+(`curl -fsSL …/scripts/install.sh | bash`) as the primary install path, with the trust-policy
+change that comes with it. `curl` downloads carry no quarantine attribute, so there is no Apple
+verification prompt. The trust model is disclosed and the installer never uses `sudo`, `xattr` or
+`spctl`. DMG/ZIP remain the alternative path. Work is on `feature/T22-one-line-installer`. For
+owner testing, the owner authorized merging into `develop` and `main` and pushing both, with no
+new version tag or release; the owner's test result is still pending. See the
+[record](docs/planning/m21-implementation.md#one-line-installer-follow-up--2026-12-11) and
+[release policy](docs/development/release.md#trust-and-signing-policy).
+
 ## 2. Stack
 
 Swift 6 (language mode 6, strict concurrency), SwiftUI (menu + settings), AppKit (windows, events,

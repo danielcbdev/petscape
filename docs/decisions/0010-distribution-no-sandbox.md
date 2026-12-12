@@ -33,6 +33,12 @@ sandboxing later moves app data (`UserDefaults` → `~/Library/Containers/…`) 
   Gatekeeper approval. Installation guidance describes the real macOS warning and the user-approved
   override for users who independently decide to trust the source; never disable Gatekeeper or
   remove quarantine metadata as a workaround.
+- **Amendment (owner decision, 2026-12-11):** the primary install path is a one-line Terminal
+  installer (`scripts/install.sh`). Files it fetches with `curl` never receive quarantine metadata,
+  so the first-open Apple verification prompt does not appear. The trust model is disclosed
+  explicitly: users trust the repository and its releases. The installer never disables Gatekeeper,
+  never removes quarantine metadata and never uses `sudo`. Browser-downloaded DMG/ZIP packages keep
+  the guidance above. See [release policy](../development/release.md#trust-and-signing-policy).
 - Bundle identifier is **provisional**: `io.github.danielcbdev.petscape`, defined once in
   `Config/Base.xcconfig` (`PETSCAPE_BUNDLE_ID`) so it can be changed before the first public release.
   Changing it after release resets users' preferences and permission grants.
@@ -56,4 +62,5 @@ Revisit the distribution trust model only if the owner changes this decision.
 | Risk | Mitigation |
 |---|---|
 | Ad-hoc release → Gatekeeper warnings and no Apple-verified identity | Clear install/security instructions, checksum, and explicit disclosure; users choose whether to approve the app |
+| One-line installer asks users to trust a script piped to `bash` | HTTPS-only downloads, release checksum, bundle-ID and signature checks, no privilege escalation or security-setting changes, readable script and explicit disclosure; offline tests enforce these properties |
 | Bundle ID collides or is changed late | Decide before first public release (open decision D-03) |

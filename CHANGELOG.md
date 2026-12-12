@@ -5,6 +5,19 @@ versions follow [Semantic Versioning](https://semver.org/). Release process: [re
 
 ## [Unreleased]
 
+### Added
+
+- One-line Terminal installer: `curl -fsSL https://raw.githubusercontent.com/danielcbdev/petscape/main/scripts/install.sh | bash`
+  downloads the latest release ZIP, verifies its checksum, bundle ID and code signature, installs
+  PetScape in Applications and opens it, without Apple's first-open verification prompt. It also
+  supports `--version`, `--dir`, `--no-launch` and `--uninstall`, and never uses `sudo` or changes
+  security settings. The DMG/ZIP remain available as a manual alternative.
+
+### Fixed
+
+- Music detection now waits for the first system-audio result before arming its stall timeout,
+  and window interaction re-applies an Accessibility grant that becomes visible at launch.
+
 ## [1.0.3] - 2026-10-26
 
 ### Fixed

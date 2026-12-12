@@ -1,8 +1,10 @@
 # Release & Distribution
 
-PetScape distributes a ready-to-run universal macOS app through GitHub Releases. The primary
-format is a **DMG with an Applications shortcut**, with a ZIP alternative. Users download the
-binary package and follow [the README](../../README.md#download-and-install); no source checkout,
+PetScape distributes a ready-to-run universal macOS app through GitHub Releases. Since
+2026-12-11 the primary install path is the **one-line Terminal installer**, which fetches the
+release ZIP (see [Trust and signing policy](#trust-and-signing-policy)). Each release also offers a
+**DMG with an Applications shortcut** and a ZIP for manual installation, following
+[the install guide](install.md); no source checkout,
 Xcode or compilation is required. macOS 14+ is required. Both arm64 and x86_64 slices are built
 and verified; native Intel execution and clean older-OS testing remain unverified.
 
@@ -76,10 +78,30 @@ with no Developer ID identity or Apple notarization. `codesign --verify --all-ar
 --strict` verifies bundle integrity, not developer identity or Apple trust. The app remains
 unsandboxed under [ADR-0010](../decisions/0010-distribution-no-sandbox.md).
 
-Downloaded apps may produce Gatekeeper warnings or be blocked by macOS/device policy. Installation
-instructions describe Apple's user-approved Open Anyway path only for users who independently
-trust the origin and accept the risk. Never disable Gatekeeper, strip quarantine metadata or claim
-warning-free installation, Apple verification or a successful `spctl --assess`.
+**Primary path: one-line installer (owner decision, 2026-12-11).** The owner chose a Terminal
+installer as the primary distribution path so anyone can install and run PetScape without a paid
+account. [`scripts/install.sh`](../../scripts/install.sh), served from `main` via
+`raw.githubusercontent.com`, resolves `releases/latest` and downloads the ZIP over HTTPS only. It
+checks the ZIP against the release's `SHA256SUMS`, then checks bundle ID
+`io.github.danielcbdev.petscape` and `codesign --verify --deep --strict`. It replaces the app,
+restoring the previous copy if the copy fails, and opens it. Files fetched by `curl` carry no
+`com.apple.quarantine` attribute, so macOS does not run its first-open notarization assessment and
+no Apple verification prompt appears. This was verified on 2026-12-11 against the published v1.0.3
+ZIP on the development Mac: neither the ZIP nor the installed app had a quarantine attribute, and
+the installed app launched. A clean machine was not tested. The installer works with existing
+releases unchanged and needs no new asset.
+
+This is a documented trust trade-off, not Apple verification: users who pipe the script to `bash`
+trust this repository and its releases, and the installer and docs must say so. The installer must
+never use `sudo`, call `xattr`/`spctl`, change Gatekeeper or other security settings, or claim
+notarization or a successful `spctl --assess`. [The tests](../../scripts/tests/test_install.py)
+enforce the code-level part. The rule against stripping quarantine metadata still applies: the
+installer never creates the attribute, and it never removes one from a browser download.
+
+**Alternative path: DMG/ZIP from a browser.** Downloads through a browser, Mail or AirDrop are
+quarantined, so they may produce Gatekeeper warnings or be blocked by macOS/device policy. The
+install guide describes Apple's user-approved Open Anyway path only for users who independently
+trust the origin and accept the risk. It never promises a warning-free launch for this path.
 See [English/pt-BR installation](install.md) and [Apple's guidance](https://support.apple.com/en-us/102445).
 
 SHA-256 detects accidental corruption, but a package and checksum replaced on the same channel
@@ -136,9 +158,9 @@ Apple credentials are needed. Development defaults in `Config/Base.xcconfig` sta
 release version/build are command-line overrides. Preserve bundle ID `io.github.danielcbdev.petscape`.
 
 ```bash
-# Fast tooling checks:
+# Fast tooling checks (release and offline installer tests):
 python3 -B -m unittest discover -s scripts/tests -v
-bash -n scripts/release.sh
+bash -n scripts/release.sh scripts/install.sh
 
 # Future candidate: add nonempty changelog notes and choose a fresh version/build, no waiver:
 scripts/release.sh 1.0.4 14

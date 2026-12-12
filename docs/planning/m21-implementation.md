@@ -686,3 +686,44 @@ A final documentation-only evidence commit is synchronized to main, develop and
 clean-machine approval/relaunch, native Intel, older supported OS and managed policies remain
 unverified; the signing/notarization limits are unchanged. The V8 visual follow-up remains closed
 by owner acceptance with all exact known findings transparently evaluated.
+
+## One-line installer follow-up — 2026-12-11
+
+**Authorization.** The owner wants anyone to be able to install and run PetScape with a download or
+a single command, without a paid Apple Developer account. On 2026-12-11 the owner chose option A,
+a one-line Terminal installer, as the primary path, along with the matching trust-policy change. The
+owner authorized branch `feature/T22-one-line-installer` from `develop`. The owner then asked to
+test the public command before further work and authorized merging into `develop` and `main` and
+pushing both, explicitly with **no new version tag** or release. The public command serves the
+script from `main` and installs the existing latest release (v1.0.3). The owner's test result is
+pending.
+
+**Change.** [`scripts/install.sh`](../../scripts/install.sh) does the following:
+
+- resolves `releases/latest` (or `--version`);
+- downloads `SHA256SUMS` and the universal ZIP over HTTPS only;
+- verifies the checksum, bundle ID and strict code signature;
+- quits a running PetScape, replaces the app with rollback on copy failure, and opens it.
+
+It also supports `--dir`, `--no-launch` and `--uninstall`, which keeps settings and packs. It never
+uses `sudo`, `xattr` or `spctl`. [`test_install.py`](../../scripts/tests/test_install.py) adds 12
+offline tests that use PATH stubs and an ad-hoc-signed fixture app. The release preflight's tooling
+gate picks them up automatically. The install guide, release policy, ADR-0010 amendment and
+changelog were updated. Existing releases need no new asset.
+
+**Evidence (development Mac, macOS 27).**
+
+- The v1.0.3 ZIP fetched with `curl` had only `com.apple.provenance` and no `com.apple.quarantine`.
+- Piping the script to `bash -s -- --dir <scratch> --no-launch` resolved v1.0.3, passed every
+  check and produced an app with no quarantine attribute that passed strict signature verification.
+- `open` started the process. `--uninstall` stopped it and removed the app.
+- Tooling tests: 27 passed (15 release, 12 installer).
+
+**Not verified.**
+
+- A clean Mac and a non-admin account where `/Applications` is not writable.
+- Native Intel.
+- Visual absence of a Gatekeeper dialog: the screen was not observed, only process launch.
+- The public raw URL serving the script, which requires `scripts/install.sh` on `main`.
+- Behavior under managed-device policies.
+
