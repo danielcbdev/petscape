@@ -177,6 +177,14 @@ gate passes. It ships the one-line installer and the permission/music fixes. Ear
 artifacts stay unchanged; future releases still need their own instruction. See the
 [record](docs/planning/m21-implementation.md#v104-readme-redesign-and-release--2026-12-12).
 
+**Published v1.0.4/build 14 (2026-12-12):** strict
+[run 48925957953](https://github.com/danielcbdev/petscape/actions/runs/48925957953) from
+`d50ea68b7d12c691160e37b85e65a8dc9c500f4c` passed every gate: two rounds of 585 tests with 48
+known visual findings, 7 UI tests and 27 tooling tests. develop/main are integrated, `v1.0.4` is
+tagged and the release is public and latest. The public DMG and the public one-line installer
+(temporary folder, no launch) were verified. Native Intel and a clean-machine first launch remain
+unverified. See the [release](https://github.com/danielcbdev/petscape/releases/tag/v1.0.4).
+
 ## 2. Stack
 
 Swift 6 (language mode 6, strict concurrency), SwiftUI (menu + settings), AppKit (windows, events,

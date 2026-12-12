@@ -344,8 +344,8 @@ issues, and any new or changed finding fails. Details are in the
 One script drives both local and GitHub Actions packaging:
 
 ```bash
-scripts/release.sh 1.0.4 14              # strict: every gate must pass
-scripts/release.sh 1.0.4 14 --rehearsal  # diagnostic only, never distribute
+scripts/release.sh 1.0.5 15              # strict: every gate must pass
+scripts/release.sh 1.0.5 15 --rehearsal  # diagnostic only, never distribute
 ```
 
 It runs every gate and archives a universal Release build with ad-hoc signing. It builds the DMG and

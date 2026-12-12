@@ -798,3 +798,48 @@ were restored from a backup and the recording build was moved back to the Trash.
 
 **Scope.** README, changelog and documentation only, on top of the already integrated installer
 and permission/music fixes. No app logic, artwork or test contract changes.
+
+### v1.0.4 strict validation and publication — 2026-12-12
+
+The owner reviewed the seven GIFs and approved publishing them as they are.
+
+**Hosted validation.** [Run 48925957953](https://github.com/danielcbdev/petscape/actions/runs/48925957953)
+validated clean source `d50ea68b7d12c691160e37b85e65a8dc9c500f4c` with Xcode 26.2 (17C52) and Swift 6.2.3
+on macOS 26.7.3 (25G342), arm64 host. Every raw gate exited 0: `lint`, `test-core`, `test`, `debug`,
+`release-tests`, `release-build`, `characters` and `archive`. The failed, owner-approved and blocking
+gate lists are empty. Both full rounds passed 585 Swift Testing tests in 65 suites with the same 48
+known, accepted visual findings. `make test` passed all 7 UI tests, and the 27 release and installer
+tooling tests passed.
+
+**Package checks.** The downloaded CI artifacts were checked locally:
+
+- `SHA256SUMS` matches both packages.
+- `hdiutil verify` passed. The read-only mounted DMG and the extracted ZIP both matched their
+  216-entry `CONTENTS.sha256` with no differences.
+- Strict deep signature verification passed for both copies of the app.
+- The app reports version 1.0.4, build 14, with x86_64 and arm64 slices.
+
+| Artifact | Size (bytes) | SHA-256 |
+|---|---|---|
+| `PetScape-1.0.4-14-universal.dmg` | 48,507,037 | `8e91356d160398aa3f0db59e8eb5d9a6dd7ecce4ef148028a1e8a2a63eeca833` |
+| `PetScape-1.0.4-14-universal.zip` | 46,603,689 | `a39e780498cd278453bd228b7536b4fe0b12a4b18f12008c1018f3d0d2c32061` |
+
+**Integration and publication.**
+
+- `develop` and `main` were fast-forwarded to the tested commit and pushed.
+- Annotated `v1.0.4` (tag object `24526e0d089e06c92ae6e602a5b8752613d5bf9e`) points to that commit.
+- The six verified files were uploaded to a draft. The server digests matched `SHA256SUMS`.
+- The draft was published as the latest stable release at `2026-12-12T03:56:44Z`. Its page uses
+  the same visual style as the README.
+
+**Public checks.**
+
+- An anonymous HTTPS download of the public DMG passed its checksum.
+- All seven GIF URLs at the tag return `image/gif`.
+- The public one-line installer chose 1.0.4, verified the checksum and signature and installed into
+  a temporary folder with `--dir` and `--no-launch`. It added no quarantine attribute and did not
+  touch `/Applications`. Then `--uninstall` removed it and kept settings.
+- The app was not launched in these checks.
+
+**Remaining limits.** Native Intel execution, a complete clean-machine first launch, older supported
+macOS versions and managed-device policies remain unverified. Earlier tags and artifacts are unchanged.

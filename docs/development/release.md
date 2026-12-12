@@ -8,16 +8,23 @@ release ZIP (see [Trust and signing policy](#trust-and-signing-policy)). Each re
 Xcode or compilation is required. macOS 14+ is required. Both arm64 and x86_64 slices are built
 and verified; native Intel execution and clean older-OS testing remain unverified.
 
-## Current installation release: v1.0.3/build 13
+## Current installation release: v1.0.4/build 14
 
-[v1.0.3](https://github.com/danielcbdev/petscape/releases/tag/v1.0.3) is published from
-`a6deacf4a06e801101be2b242d57305ef50a79ba`. The README, release body and native-readable bilingual
-guide lead with the same cURL download/checksum/open flow, without requiring a manual file
-download or citing unrelated projects. [Strict validation](https://github.com/danielcbdev/petscape/actions/runs/40260320801)
-passed every gate: both 574-test rounds (48 explicitly known artwork findings), 7 UI tests and
-15 tooling tests, builds/archive and package round-trips. There were no failed/waived/blocking gates.
-Actual DMG/ZIP and public README download/checksum/payload checks passed. See the
-[publication evidence](../planning/m21-implementation.md#v103-curl-first-installation--2026-10-25).
+[v1.0.4](https://github.com/danielcbdev/petscape/releases/tag/v1.0.4) is published from
+`d50ea68b7d12c691160e37b85e65a8dc9c500f4c` (annotated tag `v1.0.4`). It is the first release
+installed by the one-line installer and ships the window-interaction and music-detection fixes.
+[Strict validation](https://github.com/danielcbdev/petscape/actions/runs/48925957953) passed every
+gate: lint, both 585-test rounds (48 explicitly known artwork findings), 7 UI tests, 27 release and
+installer tooling tests, builds, archive and package round-trips. There were no failed, waived or
+blocking gates. The actual DMG/ZIP, an anonymous public DMG download and the public installer
+(into a temporary folder, without launching) all passed. See the
+[publication evidence](../planning/m21-implementation.md#v104-readme-redesign-and-release--2026-12-12).
+
+Previous release: [v1.0.3/build 13](https://github.com/danielcbdev/petscape/releases/tag/v1.0.3),
+the cURL-first DMG flow, from `a6deacf4a06e801101be2b242d57305ef50a79ba`.
+
+All other package/UI/build/signature/resource gates remain mandatory. Rehearsal accepts local
+edits but still exits nonzero for failures and marks output **NOT FOR PUBLICATION**.
 
 ## v1.0.2 V8 closeout publication — authorized 2026-10-25
 
@@ -163,10 +170,10 @@ python3 -B -m unittest discover -s scripts/tests -v
 bash -n scripts/release.sh scripts/install.sh
 
 # Future candidate: add nonempty changelog notes and choose a fresh version/build, no waiver:
-scripts/release.sh 1.0.4 14
+scripts/release.sh 1.0.5 15
 
 # Diagnostic local work; never distribute its output:
-scripts/release.sh 1.0.4 14 --rehearsal
+scripts/release.sh 1.0.5 15 --rehearsal
 ```
 
 Stable versions use `MAJOR.MINOR.PATCH`, without v/leading zeroes; build is a positive integer
@@ -246,7 +253,7 @@ Initial dispatch requires the workflow on default branch `main`, as
 After an authorized push, a publication rehearsal is:
 
 ```bash
-gh workflow run release.yml --ref main -f version=1.0.4 -f build=14 -f publish=false
+gh workflow run release.yml --ref main -f version=1.0.5 -f build=15 -f publish=false
 ```
 
 For `publish=true`, select main and supply an **already existing** `vVERSION` tag at that exact
