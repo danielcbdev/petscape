@@ -1,9 +1,9 @@
 import AppKit
 import PetScapeCore
-import PetScapePlatform
 import PetScapeRendering
 import Testing
 
+@testable import PetScapePlatform
 @testable import PetScapeRuntime
 
 /// T5.5–T5.8, T6.2–T6.5 integration: `PetRuntime` on the real screens (and the real Dock reservation) with a
@@ -44,6 +44,7 @@ struct PetRuntimeTests {
         let distributedCenter = NotificationCenter()
         let sampler = CursorSampler(monitoring: NoMouseMonitoring())
         let preferences: InMemoryPreferencesStore
+        let windowTracker: CompositeWindowTracker
         let runtime: PetRuntime
         var time: TimeInterval = 1000
 
@@ -55,9 +56,11 @@ struct PetRuntimeTests {
             readScreens: (@MainActor () -> [ScreenDescriptor])? = nil,
             readWindowList: @escaping FullScreenSpaceDetector.WindowListReader = FullScreenSpaceDetector
                 .onScreenWindows,
+            windowTracker: CompositeWindowTracker = CompositeWindowTracker(),
             screenCenter: NotificationCenter = NotificationCenter()
         ) {
             self.preferences = preferences
+            self.windowTracker = windowTracker
             let driver = driver
             let driverFactoryCount = driverFactoryCount
             runtime = PetRuntime(
@@ -68,6 +71,7 @@ struct PetRuntimeTests {
                 fullScreenDetector: FullScreenSpaceDetector(
                     workspaceCenter: NotificationCenter(), readWindowList: readWindowList),
                 preferences: preferences,
+                windowTracker: windowTracker,
                 musicDetector: musicDetector,
                 overlays: OverlayWindowManager(notificationCenter: NotificationCenter()),
                 makeFrameDriver: { _ in

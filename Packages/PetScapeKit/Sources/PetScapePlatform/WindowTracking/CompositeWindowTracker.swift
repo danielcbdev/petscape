@@ -16,6 +16,7 @@ public final class CompositeWindowTracker {
     private var activationObserver: (any NSObjectProtocol)?
     private var accessibilityObserver: AccessibilityWindowObserver?
     private var lastSnapshotTime = -Double.infinity
+    private var lastLoggedWindowCount: Int?
 
     public convenience init() {
         self.init(snapshotSource: CGWindowSnapshotSource(), permission: AccessibilityPermission())
@@ -30,7 +31,11 @@ public final class CompositeWindowTracker {
     }
 
     public func start(converter: CoordinateConverter) {
-        guard timer == nil, permission.isTrusted else { return }
+        guard timer == nil else { return }
+        guard permission.isTrusted else {
+            Log.windowTracking.notice("Window tracking not started: Accessibility permission is missing")
+            return
+        }
         self.converter = converter
         isAvailable = true
         observeFrontmostApplication()
@@ -51,10 +56,12 @@ public final class CompositeWindowTracker {
         timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.refresh() }
         }
+        Log.windowTracking.notice("Window tracker started with Accessibility permission")
         refresh(force: true)
     }
 
     public func stop() {
+        let wasRunning = timer != nil
         timer?.invalidate()
         timer = nil
         if let activationObserver {
@@ -66,7 +73,9 @@ public final class CompositeWindowTracker {
         converter = nil
         isAvailable = false
         lastSnapshotTime = -Double.infinity
+        lastLoggedWindowCount = nil
         onChange?([])
+        if wasRunning { Log.windowTracking.notice("Window tracker stopped") }
     }
 
     public func updateScreens(_ converter: CoordinateConverter) {
@@ -102,7 +111,13 @@ public final class CompositeWindowTracker {
         let now = ProcessInfo.processInfo.systemUptime
         guard force || now - lastSnapshotTime >= 0.5 else { return }
         lastSnapshotTime = now
-        onChange?(snapshotSource.snapshot(converter: converter))
+        let windows = snapshotSource.snapshot(converter: converter)
+        if lastLoggedWindowCount != windows.count {
+            lastLoggedWindowCount = windows.count
+            Log.windowTracking.notice(
+                "Window snapshot contains \(windows.count, privacy: .public) eligible windows")
+        }
+        onChange?(windows)
     }
 
 }

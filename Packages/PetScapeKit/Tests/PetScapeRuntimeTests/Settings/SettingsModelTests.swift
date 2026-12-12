@@ -1,8 +1,8 @@
 import Foundation
 import PetScapeCore
-import PetScapePlatform
 import Testing
 
+@testable import PetScapePlatform
 @testable import PetScapeRuntime
 
 @Suite("SettingsModel", .serialized)
@@ -23,9 +23,10 @@ struct SettingsModelTests {
         private(set) var trustChecks = 0
         private(set) var promptCalls = 0
         private(set) var settingsCalls = 0
+        var trusted = false
         var isTrusted: Bool {
             trustChecks += 1
-            return false
+            return trusted
         }
         func openSettings() -> Bool { settingsCalls += 1; return true }
         func requestAuthorizationPrompt() { promptCalls += 1 }
@@ -63,6 +64,48 @@ struct SettingsModelTests {
         model.cancelWindowPermissionRequest()
         #expect(!h.preferences.isWindowInteractionEnabled)
         #expect(permission.promptCalls == 0)
+        h.runtime.stop()
+    }
+
+    @Test func pregrantedWindowPermissionStartsTrackingWithoutPrompt() {
+        let permission = AccessibilityPermissionStub()
+        permission.trusted = true
+        let tracker = CompositeWindowTracker(permission: permission)
+        let h = PetRuntimeTests.Harness(windowTracker: tracker)
+        h.runtime.start()
+        let model = SettingsModel(
+            runtime: h.runtime, preferences: h.preferences, loginService: LoginService(),
+            accessibilityPermission: permission)
+
+        model.setWindowInteractionEnabled(true)
+
+        #expect(h.preferences.isWindowInteractionEnabled)
+        #expect(!model.isWindowPermissionMissing)
+        #expect(!model.isWindowPermissionConfirmationPresented)
+        #expect(tracker.isAvailable)
+        #expect(permission.promptCalls == 0)
+        #expect(permission.settingsCalls == 0)
+        h.runtime.stop()
+    }
+
+    @Test func accessibilityGrantObservedAfterEnableStartsWindowTracking() {
+        let permission = AccessibilityPermissionStub()
+        let tracker = CompositeWindowTracker(permission: permission)
+        let h = PetRuntimeTests.Harness(windowTracker: tracker)
+        h.runtime.start()
+        let model = SettingsModel(
+            runtime: h.runtime, preferences: h.preferences, loginService: LoginService(),
+            accessibilityPermission: permission)
+
+        model.setWindowInteractionEnabled(true)
+        #expect(model.isWindowPermissionConfirmationPresented)
+        #expect(!tracker.isAvailable)
+
+        permission.trusted = true
+        model.refreshWindowPermissionStatus()
+
+        #expect(!model.isWindowPermissionMissing)
+        #expect(tracker.isAvailable)
         h.runtime.stop()
     }
 

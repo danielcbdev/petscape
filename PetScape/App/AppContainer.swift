@@ -73,7 +73,6 @@ final class AppContainer {
     func start() {
         Log.app.notice("PetScape started")
         languageMonitor.start()
-        runtime.start()
         activationObserver = NotificationCenter.default.addObserver(
             forName: NSApplication.didBecomeActiveNotification, object: nil, queue: .main
         ) { [weak self] _ in
@@ -83,6 +82,10 @@ final class AppContainer {
                 self?.runtime.retryUnavailableMusicDetection()
             }
         }
+        runtime.start()
+        // Restore the persisted opt-in after the overlay converter exists. Register the activation
+        // observer first so an early didBecomeActive notification cannot be missed during startup.
+        settingsModel.refreshWindowPermissionStatus()
         #if DEBUG
             model.openAnimationPreviewAction = { [weak self] in self?.openAnimationPreview() }
             opensPreviewWhenLoaded = LaunchOptions.opensAnimationPreview

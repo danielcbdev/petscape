@@ -17,6 +17,15 @@ struct MusicDetectionTests {
         func stop() { stops += 1 }
     }
 
+    @Test func noAudioBeforeTheFirstClassifierResultDoesNotTimeout() {
+        var watchdog = MusicResultWatchdog(timeout: 5)
+
+        #expect(!watchdog.hasTimedOut(at: 60))
+        watchdog.recordResult(at: 60)
+        #expect(!watchdog.hasTimedOut(at: 65))
+        #expect(watchdog.hasTimedOut(at: 65.01))
+    }
+
     @Test func optInLifecycleStopsAndRejectsLateCallbacks() {
         let source = FakeSource()
         let detector = MusicDetectionController(source: source)

@@ -14,7 +14,7 @@ public final class SystemMusicScoreSource: MusicScoreSource {
     private var continuation: AsyncStream<MusicAudioPacket>.Continuation?
     private var analysisTask: Task<Void, Never>?
     private var watchdog: Task<Void, Never>?
-    private var lastResult = ContinuousClock.now
+    private var resultWatchdog = MusicResultWatchdog()
     private var generation = 0
     private var routeListener: AudioObjectPropertyListenerBlock?
     private var formatListener: AudioObjectPropertyListenerBlock?
@@ -62,6 +62,7 @@ public final class SystemMusicScoreSource: MusicScoreSource {
             try check(AudioHardwareCreateAggregateDevice(specification as CFDictionary, &device))
             let (stream, sink) = AsyncStream<MusicAudioPacket>.makeStream(bufferingPolicy: .bufferingNewest(8))
             continuation = sink
+            resultWatchdog = MusicResultWatchdog()
             let channels = Int(format.mChannelsPerFrame)
             let interleaved = format.mFormatFlags & kAudioFormatFlagIsNonInterleaved == 0
             // Concurrency: Core Audio owns its IO thread. The callback captures only a Sendable stream
@@ -115,7 +116,7 @@ public final class SystemMusicScoreSource: MusicScoreSource {
                 await analyzer.run(stream: stream, sampleRate: sampleRate) { [weak self] confidence, duration in
                     Task { @MainActor [weak self] in
                         guard let self, self.generation == token else { return }
-                        self.lastResult = .now
+                        self.resultWatchdog.recordResult(at: ProcessInfo.processInfo.systemUptime)
                         self.onScore?(confidence, duration)
                     }
                 } onFailure: { [weak self] in
@@ -125,14 +126,15 @@ public final class SystemMusicScoreSource: MusicScoreSource {
                     }
                 }
             }
-            lastResult = .now
             try check(AudioDeviceStart(device, ioProc))
-            // Detect a missing/stalled stream without a simulation-frame poll or storing audio history.
+            Log.permissions.info("System audio capture is waiting for its first classifier result")
+            // The tap may wait for application output before producing a result. Only a stream that
+            // has produced data can be considered stalled, so waiting before first playback is valid.
             watchdog = Task { [weak self] in
                 while !Task.isCancelled {
                     do { try await Task.sleep(for: .seconds(2)) } catch { return }
                     guard let self, self.generation == token else { return }
-                    if self.lastResult.duration(to: .now) > .seconds(5) {
+                    if self.resultWatchdog.hasTimedOut(at: ProcessInfo.processInfo.systemUptime) {
                         self.onFailure?()
                         return
                     }
