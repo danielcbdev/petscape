@@ -17,6 +17,12 @@ versions follow [Semantic Versioning](https://semver.org/). Release process: [re
 
 - Music detection now waits for the first system-audio result before arming its stall timeout,
   and window interaction re-applies an Accessibility grant that becomes visible at launch.
+- **Interact with windows** could not be turned on: closing the Accessibility confirmation acted as
+  Cancel, so the option switched itself off and sometimes neither the system prompt nor System
+  Settings opened. The toggle now reflects the saved choice. A visible warning with an
+  **Open Accessibility Settings** button appears while access is missing.
+- Music detection recovers by itself after an output-device change or a stalled capture instead of
+  staying unavailable. **Restart Music Detection** now recognizes music that is already playing.
 
 ## [1.0.3] - 2026-10-26
 

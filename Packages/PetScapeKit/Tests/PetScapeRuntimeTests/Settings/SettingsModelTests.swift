@@ -1,4 +1,5 @@
 import Foundation
+import Observation
 import PetScapeCore
 import Testing
 
@@ -30,6 +31,12 @@ struct SettingsModelTests {
         }
         func openSettings() -> Bool { settingsCalls += 1; return true }
         func requestAuthorizationPrompt() { promptCalls += 1 }
+    }
+
+    /// Observation calls onChange synchronously on the mutating thread, the main actor here.
+    @MainActor
+    final class ChangeFlag {
+        var value = false
     }
 
     @Test func openingAndRefreshingReadsActualLoginStateWithoutRegistering() {
@@ -106,6 +113,72 @@ struct SettingsModelTests {
 
         #expect(!model.isWindowPermissionMissing)
         #expect(tracker.isAvailable)
+        h.runtime.stop()
+    }
+
+    /// SwiftUI dismisses a confirmation dialog through its isPresented binding, before or after the
+    /// chosen button's action. Dismissal alone must never act as Cancel and turn the opt-in off.
+    @Test(arguments: [true, false])
+    func confirmingAccessibilityDialogKeepsOptInInEitherDismissalOrder(dismissFirst: Bool) {
+        let h = PetRuntimeTests.Harness()
+        let permission = AccessibilityPermissionStub()
+        let model = SettingsModel(
+            runtime: h.runtime, preferences: h.preferences, loginService: LoginService(),
+            accessibilityPermission: permission)
+        model.setWindowInteractionEnabled(true)
+        #expect(model.isWindowPermissionConfirmationPresented)
+
+        if dismissFirst { model.setWindowPermissionConfirmationPresented(false) }
+        model.confirmWindowPermissionRequest()
+        if !dismissFirst { model.setWindowPermissionConfirmationPresented(false) }
+
+        #expect(h.preferences.isWindowInteractionEnabled)
+        #expect(model.isWindowInteractionEnabled)
+        #expect(model.isWindowPermissionMissing)
+        #expect(!model.isWindowPermissionConfirmationPresented)
+        #expect(permission.promptCalls == 1)
+        #expect(permission.settingsCalls == 1)
+        h.runtime.stop()
+    }
+
+    @Test func enablingWithPregrantedPermissionNotifiesObserversOfToggleState() {
+        let h = PetRuntimeTests.Harness()
+        let permission = AccessibilityPermissionStub()
+        permission.trusted = true
+        let model = SettingsModel(
+            runtime: h.runtime, preferences: h.preferences, loginService: LoginService(),
+            accessibilityPermission: permission)
+        let changed = ChangeFlag()
+        withObservationTracking {
+            _ = model.isWindowInteractionEnabled
+        } onChange: {
+            MainActor.assumeIsolated { changed.value = true }
+        }
+
+        model.setWindowInteractionEnabled(true)
+
+        #expect(changed.value)
+        #expect(model.isWindowInteractionEnabled)
+        h.runtime.stop()
+    }
+
+    @Test func missingPermissionNoticeOpensSettingsWithoutChangingOptIn() {
+        let h = PetRuntimeTests.Harness()
+        let permission = AccessibilityPermissionStub()
+        let model = SettingsModel(
+            runtime: h.runtime, preferences: h.preferences, loginService: LoginService(),
+            accessibilityPermission: permission)
+        model.openWindowPermissionSettings()
+        #expect(permission.settingsCalls == 0)
+
+        model.setWindowInteractionEnabled(true)
+        model.setWindowPermissionConfirmationPresented(false)
+        model.openWindowPermissionSettings()
+
+        #expect(model.isWindowInteractionEnabled)
+        #expect(model.isWindowPermissionMissing)
+        #expect(permission.promptCalls == 1)
+        #expect(permission.settingsCalls == 1)
         h.runtime.stop()
     }
 

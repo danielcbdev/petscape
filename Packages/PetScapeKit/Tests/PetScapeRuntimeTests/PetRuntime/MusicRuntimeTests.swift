@@ -10,7 +10,7 @@ extension PetRuntimeTests {
     struct MusicRuntimeTests {
         final class Source: MusicScoreSource {
             var onScore: ((Double, Double) -> Void)?
-            var onFailure: (() -> Void)?
+            var onFailure: ((MusicCaptureFailure) -> Void)?
             var starts = 0
             var stops = 0
             var failedStartsRemaining = 0

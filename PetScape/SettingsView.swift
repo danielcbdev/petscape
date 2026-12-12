@@ -114,7 +114,9 @@ struct SettingsView: View {
             "Allow PetScape to use Accessibility?",
             isPresented: Binding(
                 get: { model.isWindowPermissionConfirmationPresented },
-                set: { if !$0 { model.cancelWindowPermissionRequest() } }),
+                // Closing the dialog clears this before or after the button action; only the
+                // explicit Cancel button turns the opt-in off.
+                set: { model.setWindowPermissionConfirmationPresented($0) }),
             titleVisibility: .visible
         ) {
             Button("Open Accessibility Settings") { model.confirmWindowPermissionRequest() }
@@ -455,10 +457,22 @@ struct SettingsView: View {
             .fixedSize(horizontal: false, vertical: true)
             .accessibilityIdentifier("settings.windowInteractionExplanation")
             if model.isWindowPermissionMissing {
-                Text("Window interaction paused — permission missing")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                VStack(alignment: .leading, spacing: 6) {
+                    Label(
+                        "Window interaction is paused: PetScape doesn't have Accessibility access.",
+                        systemImage: "exclamationmark.triangle.fill"
+                    )
+                    .foregroundStyle(.orange)
                     .accessibilityIdentifier("settings.windowPermissionStatus")
+                    Text(
+                        "Turn on PetScape in Privacy & Security › Accessibility. If it is already on, remove it with − and add it again: after an update, macOS can keep an entry for the previous version."
+                    )
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    Button("Open Accessibility Settings", action: model.openWindowPermissionSettings)
+                        .accessibilityIdentifier("settings.openAccessibilitySettings")
+                }
             }
             Divider()
             settingToggle("React to cursor", identifier: "settings.cursorReactions") {
@@ -537,7 +551,7 @@ struct SettingsView: View {
                 Text("Music detection is paused while your pet is unavailable or autonomous activities are off.")
             case .monitoring:
                 Text(
-                    "System audio capture started. If no pet dances while music plays, check PetScape's System Audio Recording access in Privacy & Security, then restart music detection. After a pause, music must stop and start again."
+                    "System audio capture started. If no pet dances while music plays, check PetScape's System Audio Recording access in Privacy & Security, then restart music detection. After PetScape is paused, music already playing counts again once it stops and starts, or after you restart detection."
                 )
             case .unavailable:
                 Text(
