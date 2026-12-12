@@ -5,6 +5,8 @@ versions follow [Semantic Versioning](https://semver.org/). Release process: [re
 
 ## [Unreleased]
 
+## [1.0.4] - 2026-12-12
+
 ### Added
 
 - One-line Terminal installer: `curl -fsSL https://raw.githubusercontent.com/danielcbdev/petscape/main/scripts/install.sh | bash`
@@ -12,6 +14,13 @@ versions follow [Semantic Versioning](https://semver.org/). Release process: [re
   PetScape in Applications and opens it, without Apple's first-open verification prompt. It also
   supports `--version`, `--dir`, `--no-launch` and `--uninstall`, and never uses `sudo` or changes
   security settings. The DMG/ZIP remain available as a manual alternative.
+
+### Changed
+
+- Redesigned README: animated recordings of the cat on a real desktop (Dock walk, edge climb,
+  window-top walk, pick-up and drop, dance), a 12-clip animation showcase, the one-line installer
+  first, a Brazilian Portuguese install summary and collapsible reference sections. The GIFs live
+  in `docs/assets/readme/` and are not part of the app.
 
 ### Fixed
 

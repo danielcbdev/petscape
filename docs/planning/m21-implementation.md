@@ -776,3 +776,25 @@ command installed v1.0.3 into a scratch directory.
 and `main` and push, with no tag or release. Installer users keep v1.0.3 until a future release,
 which needs separate authorization.
 
+
+## v1.0.4 README redesign and release — 2026-12-12
+
+**Authorization.** The owner asked to go to the release first, with a creative, eye-catching
+README showing GIFs and images of the project running. Asked to choose a scope, the owner selected
+**Release + README**: record media once, rewrite the README, then publish **v1.0.4/build 14**
+(tag, DMG/ZIP and installer) with a release page in the same style. This authorizes the feature
+branch, commit, merge into `develop` and `main`, push, the `v1.0.4` tag and publication after every
+gate passes. v1.0.0–v1.0.3 tags and artifacts stay unchanged. Future releases still need their own
+instruction.
+
+**Media.** The owner granted Screen Recording temporarily for the capture. Scenes were recorded
+with the tested Debug build on a neutral, scripted backdrop (gradient sky and two placeholder
+windows), so no private windows appear. The owner performed the manual dance and the pick-up and
+drop. The Dock is blurred in every GIF because it shows personal app icons and badges. The
+animation showcase is rendered from the original frames listed in the cat's `character.json`;
+original files under `assets/` were read, not modified. Seven GIFs (about 15 MB in total) are in
+`docs/assets/readme/` and are not bundled in the app. After recording, the owner's preferences
+were restored from a backup and the recording build was moved back to the Trash.
+
+**Scope.** README, changelog and documentation only, on top of the already integrated installer
+and permission/music fixes. No app logic, artwork or test contract changes.

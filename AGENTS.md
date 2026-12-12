@@ -170,6 +170,13 @@ needs separate authorization. See the
 [record](docs/planning/m21-implementation.md#one-line-installer-follow-up--2026-12-11) and
 [release policy](docs/development/release.md#trust-and-signing-policy).
 
+**v1.0.4 release authorization (2026-12-12):** the owner asked for a creative README with GIFs of
+the app running and chose **Release + README**. This authorizes the README redesign, branch, commit,
+develop/main integration and push, the `v1.0.4` tag and publication of v1.0.4/build 14 after every
+gate passes. It ships the one-line installer and the permission/music fixes. Earlier tags and
+artifacts stay unchanged; future releases still need their own instruction. See the
+[record](docs/planning/m21-implementation.md#v104-readme-redesign-and-release--2026-12-12).
+
 ## 2. Stack
 
 Swift 6 (language mode 6, strict concurrency), SwiftUI (menu + settings), AppKit (windows, events,
