@@ -692,8 +692,11 @@ by owner acceptance with all exact known findings transparently evaluated.
 **Authorization.** The owner wants anyone to be able to install and run PetScape with a download or
 a single command, without a paid Apple Developer account. On 2026-12-11 the owner chose option A,
 a one-line Terminal installer, as the primary path, along with the matching trust-policy change. The
-owner authorized branch `feature/T22-one-line-installer` from `develop`. No push, merge into `main`,
-tag or release is implied.
+owner authorized branch `feature/T22-one-line-installer` from `develop`. The owner then asked to
+test the public command before further work and authorized merging into `develop` and `main` and
+pushing both, explicitly with **no new version tag** or release. The public command serves the
+script from `main` and installs the existing latest release (v1.0.3). The owner's test result is
+pending.
 
 **Change.** [`scripts/install.sh`](../../scripts/install.sh) does the following:
 

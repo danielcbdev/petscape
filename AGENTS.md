@@ -159,8 +159,9 @@ approval/relaunch remain unverified. See the [release](https://github.com/daniel
 (`curl -fsSL …/scripts/install.sh | bash`) as the primary install path, with the trust-policy
 change that comes with it. `curl` downloads carry no quarantine attribute, so there is no Apple
 verification prompt. The trust model is disclosed and the installer never uses `sudo`, `xattr` or
-`spctl`. DMG/ZIP remain the alternative path. Work is on `feature/T22-one-line-installer`. No push,
-merge into `main`, tag or release is authorized yet. See the
+`spctl`. DMG/ZIP remain the alternative path. Work is on `feature/T22-one-line-installer`. For
+owner testing, the owner authorized merging into `develop` and `main` and pushing both, with no
+new version tag or release; the owner's test result is still pending. See the
 [record](docs/planning/m21-implementation.md#one-line-installer-follow-up--2026-12-11) and
 [release policy](docs/development/release.md#trust-and-signing-policy).
 
