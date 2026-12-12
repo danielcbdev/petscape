@@ -58,6 +58,7 @@ public final class PetRuntime {
     private var windowSurfacesForWorld: [Surface] = []
     private var lastWindowSnapshotTime: TimeInterval?
     private var lastTrackedWindows: [TrackedWindow] = []
+    private var lastLoggedWindowSurfaceCount: Int?
     public private(set) var trackedWindowSurfaces: [Surface] = []
     public var onTrackedWindowSurfacesChange: (([Surface]) -> Void)?
     public var onWindowPermissionRevoked: (() -> Void)?
@@ -483,6 +484,11 @@ public final class PetRuntime {
     func receiveTrackedWindows(_ windows: [TrackedWindow]) {
         let surfaces = WindowSurfaceBuilder.build(
             windows: windows, screens: overlay.screens)
+        if lastLoggedWindowSurfaceCount != surfaces.count {
+            lastLoggedWindowSurfaceCount = surfaces.count
+            Log.windowTracking.notice(
+                "Window tracking produced \(surfaces.count, privacy: .public) visible surfaces")
+        }
         let now = ProcessInfo.processInfo.systemUptime
         if let previousTime = lastWindowSnapshotTime {
             let teleported = SurfaceMap.teleportedWindowIDs(

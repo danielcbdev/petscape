@@ -65,6 +65,11 @@ action invokes Apple's informational trust prompt and opens the Accessibility pr
 other permission is requested. The tracker and AX observers start only while the preference is enabled,
 permission is trusted and `RunStatus` is running; see
 [M12 progress](../planning/milestones.md#m12-window-detection).
+At launch, PetScape installs its app-activation observer before starting the runtime and refreshes
+the persisted opt-in after the overlay has a screen converter. This covers an Accessibility grant
+that becomes visible to the process during initial activation. The `windowTracking` log category
+reports tracker start/stop and counts of eligible windows/surfaces only; it never logs titles or
+contents.
 
 - App Sandbox is **off** ([ADR-0010](../decisions/0010-distribution-no-sandbox.md)): sandboxed
   apps cannot use the AX API to observe other apps.
@@ -100,10 +105,12 @@ output or format changes stop safely and require an explicit off/on retry. Late 
 both source and controller generation guards. Manual dance never starts the detector.
 
 No public system-audio TCC status/preflight API is assumed. The visible monitoring state means
-capture was requested, **not that consent was verified**. An OSStatus failure, analyzer error or
-missing classification result for >5 s (checked every 2 s while active only) stops the source and
-shows unavailable. A zero-filled stream can look like genuine silence; denied/revoked permission
-cannot honestly be diagnosed from silence alone. Native denial/revocation behavior remains an
+capture was requested, **not that consent was verified**. Core Audio tap auto-start can wait for
+the first tapped application to produce output, so PetScape waits for the first classifier result
+without a timeout; once a result has arrived, a gap over 5 s (checked every 2 s while active only)
+stops the source and shows unavailable. A zero-filled stream can look like genuine silence;
+denied/revoked permission cannot honestly be diagnosed from silence alone. Native
+denial/revocation behavior remains an
 open verification item, including whether this OS terminates the process or stalls/silences the
 stream. Do not claim immediate revocation detection, a passed native permission test, or an
 unbounded-silence workaround. A failed capture is retried when PetScape becomes active again; while

@@ -87,13 +87,24 @@ log stream --level info --predicate 'subsystem == "io.github.danielcbdev.petscap
 ## M16 music capture diagnostics
 
 The `permissions` category records only capture lifecycle: source start/failure, Core Audio OSStatus
-errors, and arrival of the first classifier result after a start. It never logs audio samples,
-classification scores, labels, or music-session history. `System audio capture source started`
-confirms setup reached `AudioDeviceStart`; `System audio classifier produced its first result`
-confirms the analyzer returned a window, but does not prove that macOS granted non-silent audio.
+errors, waiting for the first result, and arrival of the first classifier result after a start. The
+timeout begins only after that result because Core Audio tap auto-start can wait for application
+output. It never logs audio samples, classification scores, labels, or music-session history.
+`System audio capture source started` confirms setup reached `AudioDeviceStart`; `System audio
+classifier produced its first result` confirms the analyzer returned a window, but does not prove
+that macOS granted non-silent audio.
 
 ```bash
 log stream --level info --predicate 'subsystem == "io.github.danielcbdev.petscape" AND category == "permissions"'
+```
+
+Window tracking logs contain lifecycle state and counts only. A tracker start followed by
+`Window snapshot contains N eligible windows` and `Window tracking produced N visible surfaces`
+confirms that the already-authorized opt-in reached the geometry pipeline. No app/window titles or
+contents are logged.
+
+```bash
+log stream --level info --predicate 'subsystem == "io.github.danielcbdev.petscape" AND category == "windowTracking"'
 ```
 
 The debug overlay is drawn by `DebugOverlayLayer` (`CAShapeLayer`s) in `OverlayContentView` from data in the snapshot; it must
