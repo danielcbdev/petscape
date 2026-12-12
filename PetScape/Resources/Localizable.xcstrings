@@ -1268,12 +1268,12 @@
         }
       }
     },
-    "System audio capture started. If no pet dances while music plays, check PetScape's System Audio Recording access in Privacy & Security, then restart music detection. After a pause, music must stop and start again." : {
+    "System audio capture started. If no pet dances while music plays, check PetScape's System Audio Recording access in Privacy & Security, then restart music detection. After PetScape is paused, music already playing counts again once it stops and starts, or after you restart detection." : {
       "localizations" : {
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A captura de áudio do sistema foi iniciada. Se nenhum pet dançar enquanto a música tocar, confira o acesso do PetScape à Gravação de Áudio do Sistema em Privacidade e Segurança e reinicie a detecção de música. Depois de uma pausa, a música precisa parar e recomeçar."
+            "value" : "A captura do áudio do sistema começou. Se nenhum pet dançar enquanto a música toca, confira o acesso do PetScape em Gravação de Áudio do Sistema em Privacidade e Segurança e reinicie a detecção de música. Depois que o PetScape for pausado, uma música que já está tocando volta a contar quando parar e recomeçar, ou depois que você reiniciar a detecção."
           }
         }
       }
@@ -1419,6 +1419,16 @@
         }
       }
     },
+    "Turn on PetScape in Privacy & Security › Accessibility. If it is already on, remove it with − and add it again: after an update, macOS can keep an entry for the previous version." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ative o PetScape em Privacidade e Segurança › Acessibilidade. Se ele já estiver ativado, remova-o com − e adicione de novo: depois de uma atualização, o macOS pode manter uma entrada da versão anterior."
+          }
+        }
+      }
+    },
     "Unavailable. Run PetScape from its installed application to try again." : {
       "localizations" : {
         "pt-BR" : {
@@ -1469,12 +1479,12 @@
         }
       }
     },
-    "Window interaction paused — permission missing" : {
+    "Window interaction is paused: PetScape doesn't have Accessibility access." : {
       "localizations" : {
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Interação com janelas pausada — falta a permissão"
+            "value" : "Interação com janelas pausada: o PetScape não tem acesso de Acessibilidade."
           }
         }
       }

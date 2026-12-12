@@ -7,7 +7,7 @@ import PetScapeCore
 /// Samples are copied into a bounded stream for an isolated analyzer; nothing is written or logged.
 public final class SystemMusicScoreSource: MusicScoreSource {
     public var onScore: ((Double, Double) -> Void)?
-    public var onFailure: (() -> Void)?
+    public var onFailure: ((MusicCaptureFailure) -> Void)?
     private var tap: AudioObjectID = 0
     private var device: AudioObjectID = 0
     private var ioProc: AudioDeviceIOProcID?
@@ -101,7 +101,7 @@ public final class SystemMusicScoreSource: MusicScoreSource {
             let listener: AudioObjectPropertyListenerBlock = { @Sendable [weak self] _, _ in
                 Task { @MainActor [weak self] in
                     guard let self, self.generation == token else { return }
-                    self.onFailure?()
+                    self.onFailure?(.outputChanged)
                 }
             }
             var outputAddress = routeAddress
@@ -122,7 +122,7 @@ public final class SystemMusicScoreSource: MusicScoreSource {
                 } onFailure: { [weak self] in
                     Task { @MainActor [weak self] in
                         guard let self, self.generation == token else { return }
-                        self.onFailure?()
+                        self.onFailure?(.analysisFailed)
                     }
                 }
             }
@@ -135,7 +135,7 @@ public final class SystemMusicScoreSource: MusicScoreSource {
                     do { try await Task.sleep(for: .seconds(2)) } catch { return }
                     guard let self, self.generation == token else { return }
                     if self.resultWatchdog.hasTimedOut(at: ProcessInfo.processInfo.systemUptime) {
-                        self.onFailure?()
+                        self.onFailure?(.stalled)
                         return
                     }
                 }

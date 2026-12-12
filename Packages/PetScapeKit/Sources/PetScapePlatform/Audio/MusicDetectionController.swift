@@ -13,10 +13,15 @@ public final class MusicDetectionController {
     private var requiresSilenceOnStart = false
     private var failed = false
     private var didLogFirstClassification = false
+    /// True once the current capture delivered a classifier result. A failure without one is not
+    /// retried automatically, so a capture that can never work cannot restart in a loop.
+    private var receivedResultSinceStart = false
+    private var lastRequest = (enabled: false, canRun: false)
 
     public init(source: any MusicScoreSource = SystemMusicScoreSource()) { self.source = source }
 
     public func update(enabled: Bool, canRun: Bool) {
+        lastRequest = (enabled, canRun)
         if enabled, failed {
             setStatus(.unavailable)
             return
@@ -32,9 +37,11 @@ public final class MusicDetectionController {
         let token = generation
         detector.reset(requireSilence: requiresSilenceOnStart)
         didLogFirstClassification = false
+        receivedResultSinceStart = false
         isRunning = true
         source.onScore = { [weak self] confidence, duration in
             guard let self, self.isRunning, self.generation == token else { return }
+            self.receivedResultSinceStart = true
             if !self.didLogFirstClassification {
                 self.didLogFirstClassification = true
                 Log.permissions.notice("System audio classifier produced its first result")
@@ -43,13 +50,9 @@ public final class MusicDetectionController {
             self.requiresSilenceOnStart = self.detector.isPlaying || self.detector.isAwaitingSilence
             if let edge { self.onMusicChange?(edge) }
         }
-        source.onFailure = { [weak self] in
+        source.onFailure = { [weak self] failure in
             guard let self, self.isRunning, self.generation == token else { return }
-            // Mark failure before notifying Runtime: its render refresh may reenter update().
-            Log.permissions.error("System audio capture reported a runtime failure")
-            self.failed = true
-            self.stop()
-            self.setStatus(.unavailable)
+            self.handle(failure)
         }
         do {
             try source.start()
@@ -65,11 +68,29 @@ public final class MusicDetectionController {
     }
 
     /// Retries a failed or silent capture after an explicit lifecycle/user recovery action.
-    /// The persisted opt-in stays unchanged, and a confirmed session still requires silence to re-arm.
+    /// The persisted opt-in stays unchanged. Music that is already playing counts as a new session,
+    /// because the user asked to detect again; only suspension keeps the require-silence latch.
     public func retry(enabled: Bool, canRun: Bool) {
         failed = false
         if isRunning { stop() }
+        requiresSilenceOnStart = false
         update(enabled: enabled, canRun: canRun)
+    }
+
+    private func handle(_ failure: MusicCaptureFailure) {
+        let recoverable = failure == .outputChanged || receivedResultSinceStart
+        // Mark failure before notifying Runtime: its render refresh may reenter update().
+        failed = true
+        stop()
+        guard recoverable else {
+            Log.permissions.error("System audio capture failed before producing a result")
+            setStatus(.unavailable)
+            return
+        }
+        Log.permissions.notice("System audio capture is restarting after an interruption")
+        failed = false
+        requiresSilenceOnStart = false
+        update(enabled: lastRequest.enabled, canRun: lastRequest.canRun)
     }
 
     public func stop() {

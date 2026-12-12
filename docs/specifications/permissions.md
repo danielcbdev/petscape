@@ -52,7 +52,10 @@ sequenceDiagram
 - Copy must state: PetScape only **reads** window positions to let pets walk on them; it never
   moves, clicks or reads the contents of windows.
 - Revocation: check `AXIsProcessTrusted()` on app activation and when AX calls fail with
-  `kAXErrorAPIDisabled`; stop the tracker and show "Window interaction paused — permission missing".
+  `kAXErrorAPIDisabled`; stop the tracker and show a visible warning that window interaction is
+  paused because Accessibility access is missing, with an **Open Accessibility Settings** button.
+  The warning tells users to remove and re-add PetScape if it already appears enabled: after an
+  ad-hoc update macOS can keep an entry for the previous signature.
 - Development note: Accessibility grants are tied to the code signature. Rebuilding with a
   different signature (e.g. ad-hoc vs Developer ID) may invalidate the grant; use a stable
   development signing identity (see [setup.md](../development/setup.md)).
@@ -62,7 +65,11 @@ sequenceDiagram
 The M12 preference `petscape.windowInteraction` defaults off. Enabling it without Accessibility
 trust first presents a confirmation explaining the read-only geometry use; only the affirmative
 action invokes Apple's informational trust prompt and opens the Accessibility privacy pane. No
-other permission is requested. The tracker and AX observers start only while the preference is enabled,
+other permission is requested. Closing the dialog only clears its presentation state; SwiftUI does
+that before or after the button action, so only the explicit **Cancel** button turns the opt-in
+off. (Fixed 2026-12-11: dismissal used to act as Cancel, so confirming silently turned the opt-in
+off and, depending on ordering, skipped the prompt and Settings.) The toggle state is stored in the
+observable model, not only in the preferences store, so it always reflects the persisted opt-in. The tracker and AX observers start only while the preference is enabled,
 permission is trusted and `RunStatus` is running; see
 [M12 progress](../planning/milestones.md#m12-window-detection).
 At launch, PetScape installs its app-activation observer before starting the runtime and refreshes
@@ -101,14 +108,18 @@ The toggle first explains local system-output analysis. Confirming persists the 
 `petscape.musicDancing` key and starts capture only with an active visible pet and autonomy enabled.
 Pause/hide/sleep/lock/fullscreen suspension, no visible pet, autonomy off, opt-out and quit stop the
 IOProc/tap/aggregate device, analysis stream/task, watchdog and output/format observers. Default
-output or format changes stop safely and require an explicit off/on retry. Late callbacks have
+output or format changes stop the capture and start a fresh one automatically. Late callbacks have
 both source and controller generation guards. Manual dance never starts the detector.
 
 No public system-audio TCC status/preflight API is assumed. The visible monitoring state means
 capture was requested, **not that consent was verified**. Core Audio tap auto-start can wait for
 the first tapped application to produce output, so PetScape waits for the first classifier result
-without a timeout; once a result has arrived, a gap over 5 s (checked every 2 s while active only)
-stops the source and shows unavailable. A zero-filled stream can look like genuine silence;
+without a timeout. Once a result has arrived, a gap over 5 s (checked every 2 s while active only)
+stops the source. Since 2026-12-11 the source reports why it stopped (`outputChanged`, `stalled` or
+`analysisFailed`). The controller restarts automatically after an output change, or after any
+failure once the current capture has produced a result; the new capture again waits for its first
+result. A failure before any result since the last start latches unavailable, so a capture that
+cannot work never restarts in a loop. A zero-filled stream can look like genuine silence;
 denied/revoked permission cannot honestly be diagnosed from silence alone. Native
 denial/revocation behavior remains an
 open verification item, including whether this OS terminates the process or stalls/silences the
@@ -140,7 +151,9 @@ no real permission grant or playback verification is claimed by this repair alon
 The restart latch now tracks confirmed music or an unresolved silence requirement, rather than
 whether capture was merely attempted. Startup suspension/failed first start cannot suppress the
 first detected song. Previously confirmed continuous playback still requires a stop/start across
-suspension, preserving one dance per session. No audio, confidence history or content is logged.
+suspension, preserving one dance per session. Since 2026-12-11 an explicit **Restart Music
+Detection** and an automatic failure recovery clear this latch, so music that is already playing
+counts as a new session; only suspension keeps it. No audio, confidence history or content is logged.
 
 ## M16 owner acceptance — 2026-10-24
 

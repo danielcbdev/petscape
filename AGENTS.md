@@ -161,7 +161,12 @@ change that comes with it. `curl` downloads carry no quarantine attribute, so th
 verification prompt. The trust model is disclosed and the installer never uses `sudo`, `xattr` or
 `spctl`. DMG/ZIP remain the alternative path. Work is on `feature/T22-one-line-installer`. For
 owner testing, the owner authorized merging into `develop` and `main` and pushing both, with no
-new version tag or release; the owner's test result is still pending. See the
+new version tag or release. The owner's installer test then exposed two app bugs: the window
+interaction opt-in could not stay on, and music detection did not recover from capture
+interruptions. Both were fixed on `fix/T22-permission-dialogs-music`. The owner tested a local
+Debug build, reported that both work, and authorized the same develop/main integration and push,
+again with no tag or release. Installer users only get the fixes with a future release, which
+needs separate authorization. See the
 [record](docs/planning/m21-implementation.md#one-line-installer-follow-up--2026-12-11) and
 [release policy](docs/development/release.md#trust-and-signing-policy).
 

@@ -724,6 +724,55 @@ changelog were updated. Existing releases need no new asset.
 - A clean Mac and a non-admin account where `/Applications` is not writable.
 - Native Intel.
 - Visual absence of a Gatekeeper dialog: the screen was not observed, only process launch.
-- The public raw URL serving the script, which requires `scripts/install.sh` on `main`.
 - Behavior under managed-device policies.
+
+After the `main` push, the public raw URL served the same script as `main`, and the public one-line
+command installed v1.0.3 into a scratch directory.
+
+### Owner test and permission/music fixes — 2026-12-11
+
+**Report.** The owner tested the installed v1.0.3 and reported two problems:
+
+- **Interact with windows** could not be turned on, and nothing on screen said why.
+- Music detection for dancing was unreliable, even after **Restart Music Detection**.
+
+**Causes.**
+
+- The Accessibility confirmation's `isPresented` setter treated every dismissal as Cancel. SwiftUI
+  dismisses the dialog before or after the button action, so confirming turned the opt-in off
+  (`petscape.windowInteraction = 0` was found in the owner's defaults). Depending on ordering, it
+  also skipped the system prompt and System Settings. The toggle also read a non-observed computed
+  property.
+- v1.0.3 predates `c085ac9`, so it still applied the stall timeout before the first result. Even
+  with that fix, any mid-capture failure (including an output-device change) latched unavailable,
+  and an explicit restart kept the require-silence latch, so music already playing never counted.
+
+**Change.**
+
+- `SettingsModel` stores the observable toggle state. Dismissal only clears presentation; only the
+  explicit Cancel button turns the opt-in off.
+- Settings shows a visible missing-permission warning with **Open Accessibility Settings**, plus
+  advice to remove and re-add the entry after an ad-hoc update.
+- `MusicCaptureFailure` (`outputChanged`, `stalled`, `analysisFailed`) tells the controller why
+  capture stopped. Output changes, and any failure after a result, restart automatically. A failure
+  before any result still latches unavailable, so there is no retry loop.
+- Explicit restart and automatic recovery clear the require-silence latch. Suspension keeps it.
+- The pt-BR strings, [permissions.md](../specifications/permissions.md) and the changelog were updated.
+
+**Evidence.**
+
+- New tests failed with the old behavior: both dismissal orders, toggle observation and five music
+  recovery cases.
+- `make lint` passed.
+- `make test-core` passed (344 tests in 33 suites).
+- The full package run passed with only the 48 accepted V8 known issues.
+- `make build` passed.
+- The owner tested a local `make run` Debug build and reported that window interaction and music
+  detection both work.
+- `make test` UI tests did not run: the runner timed out enabling Automation Mode, the known
+  environment limitation.
+
+**Authorization.** The owner authorized the same integration as the installer: merge into `develop`
+and `main` and push, with no tag or release. Installer users keep v1.0.3 until a future release,
+which needs separate authorization.
 

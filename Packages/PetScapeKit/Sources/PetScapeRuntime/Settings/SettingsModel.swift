@@ -11,9 +11,10 @@ public final class SettingsModel {
     public private(set) var dockOffsetAdjustment: Double
     public private(set) var loginStatus: LaunchAtLoginStatus
     public private(set) var loginError: LaunchAtLoginError?
-    public var isWindowInteractionEnabled: Bool { preferences.isWindowInteractionEnabled }
+    /// Stored (not derived from the ignored preferences store) so SwiftUI observes every change.
+    public private(set) var isWindowInteractionEnabled: Bool
     public private(set) var isWindowPermissionMissing = false
-    public var isWindowPermissionConfirmationPresented = false
+    public private(set) var isWindowPermissionConfirmationPresented = false
     public private(set) var isMusicDancingEnabled: Bool
     public private(set) var musicStatus: MusicDetectionStatus
     public private(set) var canDance: Bool
@@ -37,6 +38,7 @@ public final class SettingsModel {
         self.loginService = loginService
         self.accessibilityPermission = accessibilityPermission
         petSettings = runtime.petSettings
+        isWindowInteractionEnabled = preferences.isWindowInteractionEnabled
         userIntent = runtime.userIntent
         dockOffsetAdjustment = runtime.dockOffsetAdjustment
         loginStatus = loginService.status
@@ -69,6 +71,7 @@ public final class SettingsModel {
 
     public func setWindowInteractionEnabled(_ enabled: Bool) {
         preferences.isWindowInteractionEnabled = enabled
+        isWindowInteractionEnabled = enabled
         guard enabled else {
             isWindowPermissionMissing = false
             isWindowPermissionConfirmationPresented = false
@@ -81,14 +84,26 @@ public final class SettingsModel {
     }
 
     public func confirmWindowPermissionRequest() {
-        guard preferences.isWindowInteractionEnabled, isWindowPermissionMissing else { return }
         isWindowPermissionConfirmationPresented = false
+        openWindowPermissionSettings()
+    }
+
+    /// Mirrors the dialog's presentation binding. SwiftUI clears it whenever the dialog closes,
+    /// before or after a button action, so dismissal alone never cancels the opt-in.
+    public func setWindowPermissionConfirmationPresented(_ presented: Bool) {
+        isWindowPermissionConfirmationPresented = presented
+    }
+
+    /// Requests consent again from the persistent missing-permission notice after explicit user action.
+    public func openWindowPermissionSettings() {
+        guard preferences.isWindowInteractionEnabled, isWindowPermissionMissing else { return }
         accessibilityPermission.requestAuthorizationPrompt()
         _ = accessibilityPermission.openSettings()
     }
 
     public func cancelWindowPermissionRequest() {
         preferences.isWindowInteractionEnabled = false
+        isWindowInteractionEnabled = false
         isWindowPermissionMissing = false
         isWindowPermissionConfirmationPresented = false
         runtime.refreshWindowTracking()
@@ -161,7 +176,9 @@ public final class SettingsModel {
         setDockOffsetAdjustment(preferences.dockOffsetAdjustment)
         setPaused(preferences.isPaused)
         setHidden(preferences.isHidden)
+        isWindowInteractionEnabled = preferences.isWindowInteractionEnabled
         isWindowPermissionMissing = false
+        isWindowPermissionConfirmationPresented = false
         setMusicDancingEnabled(false)
         runtime.refreshWindowTracking()
         setLaunchAtLogin(false)
